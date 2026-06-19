@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#111111" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="CUT NAVI" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>VÁRK CUT NAVIGATOR</title>
+
+<style>
+:root{
+  --bg:#0f0f0f;
+  --card:#1b1b1b;
+  --card2:#242424;
+  --text:#f5f1e8;
+  --sub:#b8b0a3;
+  --line:#3a352d;
+  --accent:#c8a96a;
+  --accent2:#7d6740;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Noto Sans JP",sans-serif}
+body{padding-bottom:40px}
+.app{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+.header{position:sticky;top:0;z-index:10;margin:-18px -14px 16px;padding:18px 14px 14px;background:linear-gradient(180deg,#111 80%,rgba(17,17,17,.88));border-bottom:1px solid var(--line)}
+.brand{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.brand h1{margin:0;font-size:22px;letter-spacing:.08em;line-height:1.1}
+.brand p{margin:5px 0 0;color:var(--sub);font-size:12px}
+.badge{border:1px solid var(--accent2);color:var(--accent);padding:6px 9px;border-radius:999px;font-size:11px;white-space:nowrap}
+.searchBox{display:flex;gap:8px}
+input{width:100%;background:#070707;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:14px 16px;font-size:16px;outline:none}
+button{border:0;background:var(--accent);color:#17130c;border-radius:999px;padding:0 16px;font-weight:700;cursor:pointer}
+.tags{display:flex;overflow-x:auto;gap:8px;padding:12px 0 2px;scrollbar-width:none}
+.tags::-webkit-scrollbar{display:none}
+.tag{flex:0 0 auto;border:1px solid var(--line);color:var(--text);background:#161616;border-radius:999px;padding:8px 12px;font-size:13px}
+.tag.active{background:var(--accent);color:#14100a;border-color:var(--accent)}
+.summary{color:var(--sub);font-size:13px;margin:10px 2px 16px}
+.grid{display:grid;gap:16px}
+.card{background:linear-gradient(180deg,var(--card),#141414);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.images{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.imgWrap{position:relative;background:#111;min-height:190px;overflow:hidden}
+.imgWrap img{width:100%;height:220px;object-fit:cover;display:block;cursor:pointer}
+.imgLabel{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:5px 8px;border-radius:999px}
+.content{padding:16px}
+.titleRow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+h2{margin:0;font-size:21px}
+.category{color:var(--accent);font-size:12px;border:1px solid var(--accent2);padding:5px 8px;border-radius:999px;white-space:nowrap}
+.keywords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.keyword{background:var(--card2);color:var(--sub);font-size:11px;padding:5px 8px;border-radius:999px}
+.sections{display:grid;gap:10px;margin-top:12px}
+.section{background:#111;border:1px solid #2d2922;border-radius:14px;padding:12px}
+.section strong{display:block;color:var(--accent);margin-bottom:4px;font-size:13px}
+.section p{margin:0;color:#eee7dc;line-height:1.65;font-size:14px}
+.tech{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tech span{background:#0b0b0b;border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:999px;font-size:12px}
+.related{margin-top:14px;color:var(--sub);font-size:13px}
+.related button{margin:6px 6px 0 0;background:#252018;color:var(--accent);border:1px solid var(--accent2);padding:7px 10px;font-size:12px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;border:1px dashed var(--line);border-radius:var(--radius)}
+.modal{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal img{max-width:100%;max-height:82vh;border-radius:14px}
+.close{position:absolute;top:18px;right:18px;background:var(--accent);color:#111;border-radius:999px;padding:10px 14px}
+.install{background:#18140d;border:1px solid var(--accent2);color:var(--sub);border-radius:16px;padding:13px;margin-bottom:16px;font-size:13px;line-height:1.7}
+.install strong{color:var(--accent)}
+@media(max-width:520px){
+  .app{padding:14px 10px 32px}
+  .header{margin:-14px -10px 14px;padding:16px 10px 12px}
+  .brand h1{font-size:19px}
+  .images{grid-template-columns:1fr}
+  .imgWrap img{height:260px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div>
+        <h1>VÁRK CUT NAVIGATOR</h1>
+        <p>展開図・カット理論・スタイル検索</p>
+      </div>
+      <div class="badge">PWA Ready</div>
+    </div>
+    <div class="searchBox">
+      <input id="searchInput" type="search" placeholder="例：グラボブ / くびれ / G / 前下がり" />
+      <button id="clearBtn">消す</button>
+    </div>
+    <div id="tagArea" class="tags"></div>
+  </header>
+
+  <div class="install">
+    <strong>ホーム画面に追加</strong><br>
+    GitHub Pagesなどで公開後、AndroidはChrome右上「︙」→「アプリをインストール」または「ホーム画面に追加」。<br>
+    iPhoneはSafari共有ボタン →「ホーム画面に追加」。
+  </div>
+
+  <div id="summary" class="summary"></div>
+  <main id="result" class="grid"></main>
+</div>
+
+<div id="modal" class="modal">
+  <button class="close" onclick="closeModal()">閉じる</button>
+  <img id="modalImg" src="" alt="拡大画像" />
+</div>
+
+<script>
+const styles = [
+{
+ id:"handsome-short", name:"ハンサムショート", category:"ショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Handsome+Short",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Handsome+Short",
+ keywords:["ショート","ハンサムショート","クール","前髪長め","マニッシュ","耳かけ","すっきり","G","L"],
+ outline:"前下がりのライン。顔回りに長さを残し、シャープで大人っぽい印象にする。",
+ back:"高めにウエイトを置くグラデーション。襟足はタイトに締めて、後頭部の丸みを強調する。",
+ top:"前髪から自然に流れるローレイヤー。トップは軽くしすぎず、面の美しさを残す。",
+ tech:["G：高め","L：低め","前下がり","襟足タイト"],
+ note:"首元を締めるほど、顔回りの長さが活きる。耳かけした時の余白設計が大切。",
+ related:["グラボブ","耳掛けショート","切りっぱなしショート"]
+},
+{
+ id:"graduation-bob", name:"グラボブ", category:"ショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Graduation+Bob",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Graduation+Bob",
+ keywords:["ショート","グラボブ","グラデーションボブ","丸み","おさまり","後頭部ふんわり","絶壁解消","王道","G"],
+ outline:"並行〜やや前下がり。表面のツヤとまとまりを重視したボブライン。",
+ back:"低め〜中間のグラデーションを30°〜45°で積み重ね、後頭部に自然な丸みを作る。",
+ top:"段は入れずに被せる。トップを切り込みすぎると丸みが崩れるので注意。",
+ tech:["WL：ベース","G：30°〜45°","トップ被せる"],
+ note:"ボブの安定感とショートの丸みをつなぐ王道。絶壁補正に強い。",
+ related:["ハンサムショート","レイヤーボブ","ロブ"]
+},
+{
+ id:"layer-bob", name:"レイヤーボブ", category:"ショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Layer+Bob",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Layer+Bob",
+ keywords:["ショート","レイヤーボブ","動き","軽め","くびれ","カジュアル","G","L"],
+ outline:"ボブのラインを残したグラデーションベース。裾の厚みを完全に消さない。",
+ back:"重さを残しながら、ミドルからトップにレイヤーを入れて動きを出す。",
+ top:"表面と顔回りにレイヤーを入れ、上下のズレで軽さとくびれを作る。",
+ tech:["G：ベース","L：表面","顔回りレイヤー"],
+ note:"切りすぎるとウルフ寄りになる。ボブ感を残すライン管理が大切。",
+ related:["グラボブ","くびれミディ","ロングウルフ"]
+},
+{
+ id:"mini-bob", name:"切りっぱなしショート", category:"ショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Mini+Bob",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Mini+Bob",
+ keywords:["ショート","切りっぱなし","タイト","ストレート","パッツン","ミニボブ","ライン感","WL","G"],
+ outline:"0°のワンレングスでパツッとしたラインを作る。ライン感が主役。",
+ back:"内側にわずかなイングラデーションを入れて、首元に自然に収める。",
+ top:"表面の段はゼロ。軽くしすぎると切りっぱなし感が弱くなる。",
+ tech:["WL：0°","インナーG","表面レイヤーなし"],
+ note:"シンプルだが誤魔化しが効かない。左右の長さとラインの精度が命。",
+ related:["グラボブ","ロブ","ハンサムショート"]
+},
+{
+ id:"ear-tuck-short", name:"耳掛けショート", category:"ベリーショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Ear+Tuck+Short",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Ear+Tuck+Short",
+ keywords:["ベリーショート","ベリショ","耳掛けショート","耳かけ","すっきり","ショートマッシュ","G"],
+ outline:"サイドは耳たぶが出る位置。もみあげインナーをすっきり作る。",
+ back:"襟足はタイトなグラデーション。ウエイトは高めに設定して軽快に見せる。",
+ top:"マッシュの丸みを残し、短くても女性らしい柔らかさを出す。",
+ tech:["G：高め","マッシュベース","耳周り処理"],
+ note:"耳にかけた時に形が完成する。サイドの厚みを残しすぎない。",
+ related:["ハンサムショート","セシルカット","ツーブロック"]
+},
+{
+ id:"cecil-cut", name:"セシルカット", category:"ベリーショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Cecil+Cut",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Cecil+Cut",
+ keywords:["ベリーショート","ベリショ","セシルカット","超ベリーショート","ピクシー","マニッシュ","タイト","S"],
+ outline:"顔回りと襟足はチョップカットでギザギザした束感を作る。",
+ back:"頭の丸みに沿って短くつなぐ。首元はタイトに締める。",
+ top:"頭皮に対して垂直90°のセイムレイヤー。丸みに合わせて均一に切る。",
+ tech:["S：90°","チョップカット","ピクシー"],
+ note:"骨格がそのまま出る。似合わせは前髪・もみあげ・襟足の長さで調整する。",
+ related:["耳掛けショート","ツーブロック","ハンサムショート"]
+},
+{
+ id:"two-block", name:"ツーブロック", category:"ベリーショート",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Two+Block",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Two+Block",
+ keywords:["ベリーショート","ベリショ","ツーブロック","刈り上げ","エッジ","モード","すっきり","G","L"],
+ outline:"アンダーとオーバーを分けるディスコネクション設計。ライン設定で印象が変わる。",
+ back:"アンダーは3mm〜9mmでグラデーション状に刈り上げる。",
+ top:"オーバーは長さを残して被せる。裾にGまたはLを入れて馴染ませる。",
+ tech:["刈り上げ","ディスコネクション","G/L調整"],
+ note:"攻めた印象にしたい時ほど、被せる髪の長さと厚みを計算する。",
+ related:["耳掛けショート","セシルカット","ハンサムショート"]
+},
+{
+ id:"kubire-midi", name:"くびれミディ", category:"ミディアム",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Kubire+Midi",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Kubire+Midi",
+ keywords:["ミディアム","くびれミディ","外ハネ","大人可愛い","ひし形","くびれ","L","G"],
+ outline:"肩でハネるワンレン、または低めグラデーション。裾には重さを残す。",
+ back:"ミドルは重さを保ち、外ハネしやすい厚みを残す。",
+ top:"顔回りとハチ上に独立したレイヤーを入れ、裾の重さとトップの軽さでくびれを作る。",
+ tech:["WL/G：裾","L：ハチ上","顔回り独立レイヤー"],
+ note:"裾を軽くしすぎるとくびれが弱くなる。重さと軽さの差がポイント。",
+ related:["レイヤーボブ","ロブ","韓国風ロング"]
+},
+{
+ id:"lob", name:"ロブ", category:"ミディアム",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Long+Bob",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Long+Bob",
+ keywords:["ミディアム","ロブ","ロングボブ","結べるボブ","切りっぱなし","重め","まとまり","WL"],
+ outline:"肩下の長さでフラット、またはやや前下がりのワンレンベース。",
+ back:"内側にわずかなイングラデーションを入れて、毛先が広がらないようにまとめる。",
+ top:"表面レイヤーはゼロ。重さとツヤを優先する。",
+ tech:["WL：メイン","インナーG","表面レイヤーなし"],
+ note:"結べる長さを残したいお客様に強い。ラインの重さで上品に見せる。",
+ related:["切りっぱなしショート","グラボブ","くびれミディ"]
+},
+{
+ id:"korean-long", name:"韓国風ロング", category:"ロング",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Korean+Long",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Korean+Long",
+ keywords:["ロング","韓国風ロング","ヨシンモリ","顔回りレイヤー","女神ウェーブ","エギョモリ","巻くのが前提","L"],
+ outline:"後ろ姿は重めのローレイヤー。毛先に厚みを残して華やかに見せる。",
+ back:"ベースは重め。巻いた時にまとまりが出るよう、段差を入れすぎない。",
+ top:"リップラインから顎下へ流れる前下がりの顔回りレイヤー。後ろとは繋げすぎない。",
+ tech:["Low L","顔回りL","前下がり","巻き前提"],
+ note:"顔回りが主役。後ろとつなげすぎると韓国風の独立した毛流れが弱くなる。",
+ related:["くびれミディ","ロングウルフ","ロブ"]
+},
+{
+ id:"long-wolf", name:"ロングウルフ", category:"ロング",
+ styleImage:"https://placehold.co/800x1000/1b1b1b/c8a96a?text=Long+Wolf",
+ diagramImage:"https://placehold.co/800x1000/111111/f5f1e8?text=Diagram+Long+Wolf",
+ keywords:["ロング","ロングウルフ","ネオウルフ","軽め","個性的","ハイレイヤー","動き","L"],
+ outline:"アンダーは厚みを残したワンレン。毛先の存在感を残す。",
+ back:"ミドルからトップにかけて大きな段差を作る。くびれと動きを強調する。",
+ top:"頭皮に対して90°以上に引き上げ、高い位置からハイレイヤーを入れる。",
+ tech:["WL：アンダー","High L","90°以上","段差強め"],
+ note:"軽さを出しながら、アンダーの厚みを残すこと。薄くしすぎると古いウルフに見える。",
+ related:["レイヤーボブ","くびれミディ","韓国風ロング"]
+}
+];
+
+const quickTags = ["全て","ショート","ベリーショート","ミディアム","ロング","ハンサムショート","グラボブ","レイヤーボブ","切りっぱなし","耳掛けショート","セシルカット","ツーブロック","くびれ","ロブ","韓国風","ロングウルフ","G","L","S","WL"];
+
+const input = document.getElementById("searchInput");
+const result = document.getElementById("result");
+const summary = document.getElementById("summary");
+const tagArea = document.getElementById("tagArea");
+const clearBtn = document.getElementById("clearBtn");
+let activeTag = "全て";
+
+function normalize(str){return String(str).toLowerCase().replace(/\s/g,"");}
+function createTags(){
+ tagArea.innerHTML = "";
+ quickTags.forEach(tag=>{
+  const btn = document.createElement("button");
+  btn.className = "tag" + (tag === activeTag ? " active" : "");
+  btn.textContent = tag;
+  btn.onclick = () => {
+   activeTag = tag;
+   input.value = tag === "全て" ? "" : tag;
+   createTags();
+   render();
+  };
+  tagArea.appendChild(btn);
+ });
+}
+function matchStyle(style, query){
+ if(!query) return true;
+ const q = normalize(query);
+ const target = normalize([style.name,style.category,style.outline,style.back,style.top,style.note,style.keywords.join(" "),style.tech.join(" "),style.related.join(" ")].join(" "));
+ return target.includes(q);
+}
+function render(){
+ const query = input.value.trim();
+ const filtered = styles.filter(s => matchStyle(s, query));
+ summary.textContent = query ? `「${query}」の検索結果：${filtered.length}件` : `全${styles.length}スタイルを表示中`;
+ if(filtered.length === 0){
+  result.innerHTML = `<div class="empty">該当するスタイルがありません。<br>「G」「L」「ショート」「くびれ」などで検索してください。</div>`;
+  return;
+ }
+ result.innerHTML = filtered.map(style => `
+  <article class="card">
+   <div class="images">
+    <div class="imgWrap">
+     <img src="${style.styleImage}" alt="${style.name} スタイル写真" onclick="openModal('${style.styleImage}')">
+     <div class="imgLabel">スタイル写真</div>
+    </div>
+    <div class="imgWrap">
+     <img src="${style.diagramImage}" alt="${style.name} 展開図" onclick="openModal('${style.diagramImage}')">
+     <div class="imgLabel">展開図</div>
+    </div>
+   </div>
+   <div class="content">
+    <div class="titleRow"><h2>${style.name}</h2><div class="category">${style.category}</div></div>
+    <div class="keywords">${style.keywords.map(k=>`<span class="keyword">${k}</span>`).join("")}</div>
+    <div class="sections">
+     <div class="section"><strong>アウトライン / 裾</strong><p>${style.outline}</p></div>
+     <div class="section"><strong>バック</strong><p>${style.back}</p></div>
+     <div class="section"><strong>トップ / 顔回り</strong><p>${style.top}</p></div>
+     <div class="section"><strong>教育メモ</strong><p>${style.note}</p></div>
+    </div>
+    <div class="tech">${style.tech.map(t=>`<span>${t}</span>`).join("")}</div>
+    <div class="related">関連スタイル<br>${style.related.map(r=>`<button onclick="searchRelated('${r}')">${r}</button>`).join("")}</div>
+   </div>
+  </article>
+ `).join("");
+}
+function searchRelated(word){
+ input.value = word;
+ activeTag = word;
+ createTags();
+ render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function openModal(src){
+ document.getElementById("modalImg").src = src;
+ document.getElementById("modal").classList.add("show");
+}
+function closeModal(){
+ document.getElementById("modal").classList.remove("show");
+ document.getElementById("modalImg").src = "";
+}
+document.getElementById("modal").addEventListener("click", e=>{if(e.target.id === "modal") closeModal();});
+input.addEventListener("input", ()=>{activeTag = ""; createTags(); render();});
+clearBtn.addEventListener("click", ()=>{input.value = ""; activeTag = "全て"; createTags(); render();});
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+ });
+}
+
+createTags();
+render();
+</script>
+</body>
+</html>
